@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mslay Awards</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#070d1f;--card:#0e1a38;--card2:#12224a;--line:#1f3a78;--acc:#7aa6ff;--acc2:#b9d0ff;--txt:#eaf1ff;--mut:#8ea3d0;--ok:#6fe0c4;--bad:#ff7a8a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(900px 500px at 70% -10%,#1a3a8a55,transparent),var(--bg);min-height:100vh;padding:14px 14px calc(24px + env(safe-area-inset-bottom))}
+#app{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.card{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;padding:16px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--acc)}
+.hero{position:relative;overflow:hidden;min-height:170px}
+.hero .tag{display:flex;align-items:center;gap:8px}
+.hero .tag i{width:10px;height:10px;background:#6fe3ff;display:inline-block}
+.hero h1{margin:8px 0 6px;font-size:34px;line-height:1;letter-spacing:-.02em}
+.hero h1 b{color:var(--acc)}
+.hero p{margin:0 0 14px;color:var(--mut);max-width:62%}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:1}
+.trophy{position:absolute;right:14px;top:44px;font-size:74px;filter:drop-shadow(0 0 18px #5b8cff88)}
+.btn{appearance:none;border:0;border-radius:999px;padding:13px 20px;font:inherit;font-weight:600;color:#0a1636;background:linear-gradient(180deg,var(--acc2),var(--acc));cursor:pointer}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--bad);border:1px solid #5a2a3a}
+.btn.sm{padding:7px 12px;font-size:14px}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.45;cursor:default}
+.prog .row{display:flex;justify-content:space-between;align-items:center}
+.bars{display:flex;gap:4px;margin-top:12px}
+.bars span{flex:1;height:5px;border-radius:9px;background:#1b2c5c}
+.bars span.on{background:var(--acc)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:8px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1px solid transparent;border-radius:14px;padding:10px 12px;color:var(--mut);background:transparent;font:inherit;font-size:15px;white-space:nowrap;cursor:pointer}
+.tab small{font-family:ui-monospace,Menlo,monospace;color:var(--acc);margin-right:6px}
+.tab.cur{border-color:var(--line);background:#12224a;color:var(--txt)}
+.tab .ck{color:var(--ok);margin-left:6px}
+.nom h2{margin:6px 0 2px;font-size:30px;line-height:1.05;letter-spacing:-.02em}
+.nom .hint{color:var(--mut);margin:0 0 14px}
+.list{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:16px;padding:10px 12px;background:#0f1d42;cursor:pointer;min-height:60px}
+.opt .dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #3b5aa8}
+.opt.on{border-color:var(--acc);background:#1b3270}
+.opt.on .dot{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 4px #1b3270}
+.opt.lock{cursor:default}
+.av{position:relative;flex:none;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#2c4fb0,#1a2f72);display:inline-flex;align-items:center;justify-content:center;overflow:hidden;font-weight:700;color:var(--acc2)}
+.av::before{content:attr(data-l)}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.av.big{width:84px;height:84px;font-size:30px}
+.tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.tx b{font-weight:600;word-break:break-word}
+.tx small{color:var(--mut);font-size:13px;line-height:1.25;margin-top:2px;word-break:break-word}
+.lnk{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#12224a;color:var(--acc2);font:inherit;font-size:16px;cursor:pointer}
+.empty{color:var(--mut);padding:10px 4px}
+.custom{margin-top:12px;border:1px solid var(--line);border-radius:16px;padding:12px;background:#0f1d42}
+.custom label,.form label{display:block;margin:12px 0 6px;color:var(--mut);font-size:14px}
+.custom label{margin-top:0}
+input[type=text],.custom input{width:100%;border:1px solid var(--line);border-radius:12px;background:#0a1330;color:var(--txt);padding:12px;font:inherit;outline:none}
+input:focus{border-color:var(--acc)}
+input[disabled]{opacity:.6}
+.nav{display:flex;justify-content:space-between;margin-top:16px;gap:10px}
+.foot{display:flex;justify-content:space-between;color:#4d639a;font-family:ui-monospace,Menlo,monospace;font-size:12px;padding:4px 6px}
+.center{text-align:center;padding:40px 10px}
+.center h2{margin:0 0 8px}
+.center p{color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1b3270;border:1px solid var(--acc);padding:10px 16px;border-radius:14px;opacity:0;pointer-events:none;transition:.2s;max-width:90%;z-index:9}
+.toast.show{opacity:1}
+/* админка */
+.ah{margin:6px 0 12px;font-size:26px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:#0f1d42;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat small{color:var(--mut);font-size:12px}
+.rowbtns{display:flex;gap:8px;flex-wrap:wrap}
+.phase{margin-top:10px;color:var(--mut);font-size:14px}
+details.card{padding:0}
+details summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;gap:8px}
+details summary::-webkit-details-marker{display:none}
+details summary b{flex:1}
+details summary small{color:var(--mut)}
+details .in{padding:0 16px 16px;display:flex;flex-direction:column;gap:8px}
+.arow{display:flex;align-items:center;gap:10px;background:#0f1d42;border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.badge{flex:none;font-family:ui-monospace,Menlo,monospace;color:var(--ok);font-size:13px}
+.sg{display:flex;align-items:center;gap:8px;color:var(--mut)}
+.sg span{flex:1;word-break:break-word;color:var(--txt)}
+.sub{margin:8px 0 0;font-size:13px;color:var(--acc)}
+.form .photoRow{display:flex;align-items:center;gap:14px}
+.avbtn{border:2px dashed #3b5aa8;background:transparent;border-radius:50%;padding:0;cursor:pointer}
+.avbtn .av{display:flex}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:8px 12px;background:#0f1d42;color:var(--txt);font:inherit;font-size:14px;cursor:pointer}
+.chip.on{background:#1b3270;border-color:var(--acc)}
+.note{color:var(--mut);font-size:13px;margin:6px 0 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast"></div>
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+const qs = new URLSearchParams(location.search);
+const API = qs.get('api'), DEMO = qs.get('demo') === '1';
+if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#070d1f'); tg.setBackgroundColor('#070d1f'); } catch (e) {} }
+
+let S = null, A = null, sel = {}, cur = 0, locked = false, busy = false, view = 'vote', F = null;
+const openSet = {};
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const hap = k => { try { tg && tg.HapticFeedback.impactOccurred(k || 'light'); } catch (e) {} };
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2400); }
+function ask(text, ok) { if (tg && tg.showConfirm) tg.showConfirm(text, y => { if (y) ok(); }); else if (confirm(text)) ok(); }
+function openLink(u) {
+  try {
+    if (tg && /^https:\/\/t\.me\//i.test(u)) tg.openTelegramLink(u);
+    else if (tg) tg.openLink(u);
+    else window.open(u, '_blank');
+  } catch (e) { window.open(u, '_blank'); }
+}
+const av = (name, photo, big) => '<span class="av' + (big ? ' big' : '') + '" data-l="' + esc(String(name || '?').trim().charAt(0).toUpperCase()) + '">' +
+  (photo ? '<img src="' + esc(photo) + '" alt="" onerror="this.remove()">' : '') + '</span>';
+
+async function call(action, extra) {
+  if (DEMO) return demo(action, extra || {});
+  const r = await fetch(API, { method: 'POST', body: JSON.stringify(Object.assign({ action: action, initData: tg ? tg.initData : '' }, extra || {})) });
+  return r.json();
+}
+
+function fromMine() { sel = {}; Object.keys(S.mine).forEach(k => { sel[k] = { n: S.mine[k].n, c: S.mine[k].c || '' }; }); }
+const has = n => sel[n.id] && (sel[n.id].n || sel[n.id].c);
+const voted = () => Object.keys(S.mine).length > 0;
+const count = () => S.nominations.filter(has).length;
+
+function fatal(title, text) {
+  $('app').innerHTML = '<div class="card center"><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p>' + (tg ? '<button class="btn" id="cl">Закрыть</button>' : '') + '</div>';
+  if (tg) $('cl').onclick = () => tg.close();
+}
+
+async function init() {
+  if (!DEMO && (!API || !tg || !tg.initData)) return fatal('Открой через бота', 'Это мини-апп премии. Напиши боту /start и нажми «Голосовать».');
+  let r;
+  try { r = await call('state'); } catch (e) { return fatal('Нет связи', 'Не получилось загрузить данные. Попробуй открыть ещё раз.'); }
+  if (r.error === 'captcha') return fatal('Нужна проверка', 'Вернись в бота, нажми /start и пройди проверку.');
+  if (r.error === 'sub') return fatal('Нужна подписка', 'Подпишись на канал премии, потом вернись в бота и нажми /start.');
+  if (r.error || !r.nominations) return fatal('Ошибка', 'Закрой окно и попробуй ещё раз.');
+  S = r; fromMine();
+  locked = S.phase !== 'voting' || voted();
+  if (!S.nominations.length && !S.admin) return fatal('Скоро', 'Номинации ещё не готовы.');
+  render();
+}
+
+function render() {
+  if (view === 'admin') return drawAdmin();
+  if (view === 'form') return drawForm();
+  if (!S.nominations.length) return fatal('Нет номинаций', 'Добавь их командами бота.');
+  shell(); drawAll();
+}
+
+/* ================= голосование ================= */
+function shell() {
+  $('app').innerHTML = '<div class="card hero" id="hero"></div><div class="card prog" id="prog"></div>' +
+    '<div class="card tabs" id="tabs"></div><div class="card nom" id="nom"></div>' +
+    '<div class="foot"><span>Mslay Awards</span><span>TELEGRAM MINI APP</span></div>';
+}
+function drawAll() { drawHero(); drawProg(); drawTabs(); drawNom(); }
+
+function drawHero() {
+  const n = S.nominations.length, closed = S.phase !== 'voting';
+  let sub = 'Melon Playground · выбери фаворитов в ' + n + ' номинациях.', btn = '';
+  if (closed) sub = 'Голосование завершено. Итоги скоро в канале!';
+  else if (locked) { sub = 'Твой голос принят. Его можно изменить до конца голосования.'; btn = '<button class="btn" id="hb">Изменить голос</button>'; }
+  else if (voted()) btn = '<button class="btn ghost" id="hb">Отменить изменения</button>';
+  if (S.admin) btn += '<button class="btn ghost" id="adm">⚙️ Админка</button>';
+  $('hero').innerHTML = '<div class="mono tag"><i></i>Премия сообщества</div><h1>Mslay<br><b>Awards</b></h1><p>' + esc(sub) + '</p><div class="hbtns">' + btn + '</div><div class="trophy">🏆</div>';
+  const hb = $('hb');
+  if (hb) hb.onclick = () => { if (locked) locked = false; else { fromMine(); locked = true; } hap(); drawAll(); };
+  const ad = $('adm'); if (ad) ad.onclick = openAdmin;
+}
+function drawProg() {
+  const n = S.nominations.length, c = count();
+  $('prog').innerHTML = '<div class="row"><span class="mono">Твой выбор</span><span class="mono">' + c + ' / ' + n + '</span></div><div class="bars">' +
+    S.nominations.map(x => '<span class="' + (has(x) ? 'on' : '') + '"></span>').join('') + '</div>';
+}
+function drawTabs() {
+  const el = $('tabs');
+  el.innerHTML = S.nominations.map((n, i) => '<button class="tab' + (i === cur ? ' cur' : '') + '" data-i="' + i + '"><small>' + pad(i + 1) + '</small>' + esc(n.title) + (has(n) ? '<span class="ck">✓</span>' : '') + '</button>').join('');
+  el.querySelectorAll('.tab').forEach(b => b.onclick = () => { cur = +b.dataset.i; drawTabs(); drawNom(); hap(); });
+  const t = el.querySelector('.cur'); if (t) el.scrollLeft = t.offsetLeft - 20;
+}
+function drawNom() {
+  const n = S.nominations[cur], total = S.nominations.length, s = sel[n.id] || { n: null, c: '' };
+  const last = cur === total - 1, closed = S.phase !== 'voting';
+  let main;
+  if (!last) main = '<button class="btn" id="nx">Далее</button>';
+  else if (closed) main = '<button class="btn" disabled>Голосование завершено</button>';
+  else if (locked) main = '<button class="btn" disabled>Выбор отправлен</button>';
+  else main = '<button class="btn" id="sb"' + (count() ? '' : ' disabled') + '>Отправить выбор</button>';
+  const list = n.nominees.length ? n.nominees.map(x =>
+    '<div class="opt' + (s.n === x.id ? ' on' : '') + (locked ? ' lock' : '') + '" data-id="' + x.id + '"><span class="dot"></span>' + av(x.name, x.photo) +
+    '<span class="tx"><b>' + esc(x.name) + '</b>' + (x.desc ? '<small>' + esc(x.desc) + '</small>' : '') + '</span>' +
+    (x.link ? '<button class="lnk" data-u="' + esc(x.link) + '" aria-label="Открыть">↗</button>' : '') + '</div>').join('')
+    : '<div class="empty">Участники скоро появятся. А пока можешь предложить своего ↓</div>';
+  $('nom').innerHTML = '<div class="mono">Номинация ' + pad(cur + 1) + ' / ' + total + '</div><h2>' + esc(n.emoji + ' ' + n.title) + '</h2>' +
+    '<p class="hint">' + esc(locked ? (closed ? 'Голосование завершено' : 'Твой выбор принят') : (n.desc || 'Один голос в этой номинации')) + '</p>' +
+    '<div class="list">' + list + '</div>' +
+    '<div class="custom"><label>Свой вариант</label><input id="ci" maxlength="60" placeholder="Имя, ник или название"' + (locked ? ' disabled' : '') + '></div>' +
+    '<div class="nav"><button class="btn ghost" id="pv"' + (cur === 0 ? ' disabled' : '') + '>Назад</button>' + main + '</div>';
+  $('ci').value = s.c || '';
+  document.querySelectorAll('.lnk').forEach(b => b.onclick = e => { e.stopPropagation(); openLink(b.dataset.u); });
+  document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    if (locked) return;
+    sel[n.id] = { n: +b.dataset.id, c: '' };
+    $('ci').value = ''; hap();
+    document.querySelectorAll('.opt').forEach(o => o.classList.toggle('on', o === b));
+    drawProg(); drawTabsKeep(); updSend();
+  });
+  $('ci').oninput = e => {
+    sel[n.id] = { n: null, c: e.target.value };
+    if (e.target.value) document.querySelectorAll('.opt').forEach(o => o.classList.remove('on'));
+    drawProg(); drawTabsKeep(); updSend();
+  };
+  $('pv').onclick = () => { if (cur > 0) { cur--; drawTabs(); drawNom(); } };
+  const nx = $('nx'); if (nx) nx.onclick = () => { cur++; drawTabs(); drawNom(); window.scrollTo(0, 0); };
+  const sb = $('sb'); if (sb) sb.onclick = submit;
+}
+function drawTabsKeep() {
+  document.querySelectorAll('.tab').forEach((b, i) => {
+    const n = S.nominations[i], ck = b.querySelector('.ck');
+    if (has(n) && !ck) b.insertAdjacentHTML('beforeend', '<span class="ck">✓</span>');
+    if (!has(n) && ck) ck.remove();
+  });
+}
+function updSend() { const sb = $('sb'); if (sb) sb.disabled = !count(); }
+
+async function submit() {
+  if (busy || !count()) return;
+  busy = true; const sb = $('sb'); if (sb) sb.disabled = true;
+  try {
+    const r = await call('vote', { ballot: sel });
+    if (r.error === 'closed') { S.phase = 'closed'; locked = true; toast('Голосование уже закрыто'); }
+    else if (r.error) toast('Не получилось отправить, попробуй ещё раз');
+    else { S.mine = r.mine; S.phase = r.phase; fromMine(); locked = true; hap('medium'); toast('Голос принят ✅'); window.scrollTo(0, 0); }
+  } catch (e) { toast('Нет связи, попробуй ещё раз'); }
+  busy = false; drawAll();
+}
+
+/* ================= админка ================= */
+async function openAdmin() {
+  const r = await call('admin_state');
+  if (r.error) return toast('Нет доступа');
+  setA(r); view = 'admin'; render();
+}
+function setA(r) { A = r; S.nominations = r.nominations; S.phase = r.phase; if (cur >= S.nominations.length) cur = 0; }
+async function adm(action, extra, okMsg) {
+  if (busy) return false;
+  busy = true;
+  try {
+    const r = await call(action, extra);
+    if (r.error) { toast({ name: 'Впиши имя', link: 'Ссылка не похожа на @ник или t.me', nom: 'Выбери номинацию', forbidden: 'Нет доступа' }[r.error] || 'Не получилось'); return false; }
+    setA(r); if (okMsg) toast(okMsg); return true;
+  } catch (e) { toast('Нет связи, попробуй ещё раз'); return false; }
+  finally { busy = false; }
+}
+
+function drawAdmin() {
+  const st = A.stats, stat = (v, t) => '<div class="stat"><b>' + v + '</b><small>' + t + '</small></div>';
+  const noms = A.nominations.map(n => {
+    const sg = A.customs[n.id] || [];
+    return '<details class="card" data-id="' + n.id + '"' + (openSet[n.id] ? ' open' : '') + '><summary><span>' + esc(n.emoji) + '</span><b>' + esc(n.title) + '</b><small>' + n.nominees.length + (sg.length ? ' · ✍️' + sg.length : '') + '</small></summary><div class="in">' +
+      (n.nominees.length ? n.nominees.map(x => '<div class="arow">' + av(x.name, x.photo) + '<span class="tx"><b>' + esc(x.name) + '</b>' + (x.desc ? '<small>' + esc(x.desc) + '</small>' : '') + '</span><span class="badge">' + (A.counts[x.id] || 0) + '</span>' +
+        '<button class="btn ghost sm" data-e="' + x.id + '">✎</button><button class="btn danger sm" data-d="' + x.id + '">🗑</button></div>').join('') : '<div class="empty">Пока никого</div>') +
+      '<button class="btn ghost sm" data-add="' + n.id + '">➕ Добавить сюда</button>' +
+      (sg.length ? '<div class="sub">✍️ Предложения зрителей</div>' + sg.map((x, i) => '<div class="sg"><span>' + esc(x.t) + '</span>×' + x.c + '<button class="btn ghost sm" data-sn="' + n.id + '" data-si="' + i + '">+ в номинанты</button></div>').join('') : '') +
+      '</div></details>';
+  }).join('');
+  $('app').innerHTML = '<div class="card"><div class="mono">Админка</div><h2 class="ah">Mslay Awards</h2><div class="stats">' + stat(st.users, 'прошли капчу') + stat(st.voters, 'проголосовали') + stat(st.votes, 'голосов') + '</div>' +
+    '<div class="rowbtns"><button class="btn" id="ph">' + (A.phase === 'voting' ? 'Закрыть голосование' : 'Открыть голосование') + '</button><button class="btn ghost" id="bk">← К голосованию</button></div>' +
+    '<div class="phase">Сейчас: ' + (A.phase === 'voting' ? '🟢 голосование идёт' : '🔴 голосование закрыто') + '</div></div>' +
+    '<button class="btn wide" id="addp">➕ Добавить участника</button>' + noms;
+  $('bk').onclick = () => { view = 'vote'; locked = S.phase !== 'voting' || voted(); render(); };
+  $('ph').onclick = () => ask(A.phase === 'voting' ? 'Закрыть голосование?' : 'Открыть голосование?', async () => { if (await adm('admin_phase', { phase: A.phase === 'voting' ? 'closed' : 'voting' })) drawAdmin(); });
+  $('addp').onclick = () => openForm({ mode: 'add', noms: [] });
+  document.querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => { openSet[d.dataset.id] = d.open; }));
+  document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => openForm({ mode: 'add', noms: [+b.dataset.add] }));
+  document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => ask('Удалить участника?', async () => { if (await adm('admin_del', { id: +b.dataset.d }, 'Удалено')) drawAdmin(); }));
+  document.querySelectorAll('[data-e]').forEach(b => b.onclick = () => {
+    const x = A.nominations.reduce((f, n) => f || n.nominees.find(y => y.id === +b.dataset.e), null);
+    if (x) openForm({ mode: 'edit', id: x.id, name: x.name, desc: x.desc, link: x.link, photo: x.photo, noms: [] });
+  });
+  document.querySelectorAll('[data-sn]').forEach(b => b.onclick = () => {
+    const sg = A.customs[b.dataset.sn][+b.dataset.si];
+    openForm({ mode: 'add', name: sg.t, noms: [+b.dataset.sn] });
+  });
+}
+
+function openForm(o) { F = Object.assign({ name: '', desc: '', link: '', photo: '', clearPhoto: false, noms: [] }, o); view = 'form'; render(); }
+function readPhoto(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = 256, c = document.createElement('canvas'); c.width = c.height = s;
+      const m = Math.min(img.width, img.height);
+      c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+function drawForm() {
+  const edit = F.mode === 'edit';
+  $('app').innerHTML = '<div class="card form"><div class="mono">' + (edit ? 'Редактирование' : 'Новый участник') + '</div>' +
+    '<div class="photoRow" style="margin-top:12px"><button class="avbtn" id="pick"></button><div><div>Фото или аватар канала</div><div class="note">Нажми на круг. Можно без фото.</div><button class="btn ghost sm" id="rmph" style="margin-top:8px">Убрать фото</button></div></div>' +
+    '<input type="file" id="file" accept="image/*" hidden>' +
+    '<label>Имя / название</label><input type="text" id="fn" maxlength="60" placeholder="Например: Кукурузочка">' +
+    '<label>Краткое описание</label><input type="text" id="fd" maxlength="140" placeholder="Пара слов о нём">' +
+    '<label>Ссылка</label><input type="text" id="fl" maxlength="200" placeholder="@username, @канал или t.me/…"><div class="note">Не обязательно. Для канала тоже просто @юзернейм.</div>' +
+    (edit ? '' : '<label>В какие номинации добавить</label><div class="chips" id="chips">' + A.nominations.map(n => '<button class="chip' + (F.noms.indexOf(n.id) >= 0 ? ' on' : '') + '" data-n="' + n.id + '">' + esc(n.emoji + ' ' + n.title) + '</button>').join('') + '</div>') +
+    '<div class="nav"><button class="btn ghost" id="fc">Отмена</button><button class="btn" id="fs">Сохранить</button></div></div>';
+  $('fn').value = F.name; $('fd').value = F.desc; $('fl').value = F.link;
+  const pic = () => { $('pick').innerHTML = F.photo ? av(F.name || '?', F.photo, true) : '<span class="av big" style="background:#0f1d42;font-size:30px">📷</span>'; $('rmph').style.display = F.photo ? '' : 'none'; };
+  pic();
+  $('fn').oninput = e => { F.name = e.target.value; };
+  $('fd').oninput = e => { F.desc = e.target.value; };
+  $('fl').oninput = e => { F.link = e.target.value; };
+  $('pick').onclick = () => $('file').click();
+  $('file').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { F.photo = await readPhoto(f); F.clearPhoto = false; pic(); } catch (err) { toast('Не получилось открыть фото'); }
+  };
+  $('rmph').onclick = () => { F.photo = ''; F.clearPhoto = true; pic(); };
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+    const id = +c.dataset.n, i = F.noms.indexOf(id);
+    if (i >= 0) F.noms.splice(i, 1); else F.noms.push(id);
+    c.classList.toggle('on', i < 0);
+  });
+  $('fc').onclick = () => { view = 'admin'; render(); };
+  $('fs').onclick = async () => {
+    if (!F.name.trim()) return toast('Впиши имя');
+    if (!edit && !F.noms.length) return toast('Выбери номинацию');
+    const photo = F.photo && F.photo.indexOf('data:') === 0 ? F.photo : undefined;
+    const body = edit ? { id: F.id, name: F.name, desc: F.desc, link: F.link, photo: photo, clearPhoto: F.clearPhoto }
+      : { name: F.name, desc: F.desc, link: F.link, photo: photo, nominations: F.noms };
+    $('fs').disabled = true;
+    const ok = await adm(edit ? 'admin_edit' : 'admin_add', body, edit ? 'Сохранено ✅' : 'Участник добавлен ✅');
+    if (ok) { view = 'admin'; render(); } else $('fs').disabled = false;
+  };
+}
+
+/* ================= демо-режим: ?demo=1 (&admin=1, &phase=closed) ================= */
+const DB = { phase: qs.get('phase') || 'voting', mine: {}, nid: 1000, noms: null, counts: { 101: 12, 102: 7 }, customs: { 1: [{ t: 'Вася', c: 3 }], 2: [{ t: 'Кукуз', c: 2 }] } };
+function demo(action, x) {
+  if (!DB.noms) {
+    const sv = c => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="' + c + '"/><circle cx="32" cy="26" r="12" fill="#fff" opacity=".8"/><rect x="12" y="42" width="40" height="22" rx="10" fill="#fff" opacity=".8"/></svg>');
+    DB.noms = [
+      { id: 1, emoji: '👑', title: 'Mslay King', desc: 'Главный король русского комьюнити Melon Playground.', nominees: [{ id: 101, name: 'Мелон', desc: 'Стример, любит строить', link: 'https://t.me/melon', photo: sv('#c0392b') }, { id: 102, name: 'Кукуз', desc: 'Канал про кукурузу и мемы', link: 'https://t.me/kukuz', photo: '' }, { id: 103, name: 'Арбузер', desc: '', link: '', photo: sv('#27ae60') }] },
+      { id: 2, emoji: '👸', title: 'Mslay Queen', desc: 'Главная королева комьюнити.', nominees: [] },
+      { id: 3, emoji: '🏗', title: 'Строитель года', desc: 'Тот, чьи постройки запомнились больше всех.', nominees: [{ id: 104, name: 'Дыня', desc: 'Огромные карты', link: 'https://t.me/dynya', photo: '' }] },
+      { id: 4, emoji: '😈', title: 'Тролль комьюнити года', desc: 'Главный тролль и провокатор.', nominees: [] },
+    ];
+  }
+  const adminState = () => ({ ok: true, phase: DB.phase, nominations: DB.noms, counts: DB.counts, customs: DB.customs, stats: { users: 148, voters: 93, votes: 541 } });
+  if (action === 'state') return Promise.resolve({ ok: true, phase: DB.phase, nominations: DB.noms, mine: DB.mine, admin: qs.get('admin') === '1' });
+  if (action === 'vote') { DB.mine = JSON.parse(JSON.stringify(x.ballot)); return Promise.resolve({ ok: true, phase: DB.phase, nominations: DB.noms, mine: DB.mine, admin: qs.get('admin') === '1' }); }
+  if (action === 'admin_state') return Promise.resolve(adminState());
+  if (action === 'admin_phase') { DB.phase = x.phase; return Promise.resolve(adminState()); }
+  if (action === 'admin_add') x.nominations.forEach(id => DB.noms.find(n => n.id === id).nominees.push({ id: ++DB.nid, name: x.name, desc: x.desc, link: x.link, photo: x.photo || '' }));
+  if (action === 'admin_edit') DB.noms.forEach(n => n.nominees.forEach(y => { if (y.id === x.id) Object.assign(y, { name: x.name, desc: x.desc, link: x.link, photo: x.photo || (x.clearPhoto ? '' : y.photo) }); }));
+  if (action === 'admin_del') DB.noms.forEach(n => { n.nominees = n.nominees.filter(y => y.id !== x.id); });
+  return Promise.resolve(adminState());
+}
+
+init();
+</script>
+</body>
+</html>
